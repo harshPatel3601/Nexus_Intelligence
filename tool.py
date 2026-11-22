@@ -51,3 +51,41 @@ def scrape_url(url: str) -> str:
         return clean_text[:3500]
     except Exception as e:
         return f"Could not scrape URL ({url}): {str(e)}"
+
+@tool
+def get_weather(location: str) -> str:
+    """Fetch current live weather conditions, temperature, humidity, and wind speed for any city or location."""
+    key = os.getenv("OPENWEATHER_API_KEY")
+    if not key:
+        return "OpenWeather API key is not configured. Please set OPENWEATHER_API_KEY in your .env file."
+    try:
+        url = "https://api.openweathermap.org/data/2.5/weather"
+        params = {
+            "q": location,
+            "appid": key,
+            "units": "metric"
+        }
+        resp = requests.get(url, params=params, timeout=10)
+        if resp.status_code == 404:
+            return f"Location '{location}' not found in OpenWeather database."
+        resp.raise_for_status()
+        data = resp.json()
+        
+        city = data.get("name", location)
+        country = data.get("sys", {}).get("country", "")
+        weather_desc = data["weather"][0]["description"].title() if data.get("weather") else "N/A"
+        temp = data.get("main", {}).get("temp", "N/A")
+        feels_like = data.get("main", {}).get("feels_like", "N/A")
+        humidity = data.get("main", {}).get("humidity", "N/A")
+        wind_speed = data.get("wind", {}).get("speed", "N/A")
+        
+        return (
+            f"Weather Report for {city}, {country}:\n"
+            f"- Condition: {weather_desc}\n"
+            f"- Temperature: {temp}°C (Feels like: {feels_like}°C)\n"
+            f"- Humidity: {humidity}%\n"
+            f"- Wind Speed: {wind_speed} m/s"
+        )
+    except Exception as e:
+        return f"Error retrieving weather for '{location}': {str(e)}"
+

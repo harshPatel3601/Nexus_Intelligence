@@ -3,7 +3,7 @@ from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from tool import web_search, scrape_url 
+from tool import web_search, scrape_url, get_weather 
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -17,11 +17,11 @@ llm = ChatGoogleGenerativeAI(
     max_retries=3
 )
 
-# Search Agent
+# Search Agent (Equipped with Web Search & Live Weather Retrieval)
 def build_search_agent():
     return create_agent(
         model=llm,
-        tools=[web_search]
+        tools=[web_search, get_weather]
     )
 
 # Reader Agent
